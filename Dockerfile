@@ -1,4 +1,4 @@
-FROM debian:bookworm-slim as build
+FROM debian:bookworm-slim AS build
 
 RUN apt-get update -qq && apt-get install -y \
   build-essential git make pkg-config cmake libssl-dev
