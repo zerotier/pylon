@@ -60,15 +60,26 @@ By default Pylon will chose a random port to send ZeroTier traffic over, but If 
 export ZT_PYLON_WHITELISTED_PORT=4545
 ```
 
+### Set the idle timeout (optional)
+
+Pylon closes a proxied connection that carries no data for 300 seconds. To change the limit, set this variable. A value of `0` disables the limit.
+```
+export ZT_PYLON_IDLE_TIMEOUT_S=3600
+```
+
 ### `refract` (SOCKS5 Proxy)
 
 Run proxy service to listen for app traffic locally on `127.0.0.1:1080`:
 
 ```
-./pylon refract b84ac5c40a2339c9 --listen-addr 0.0.0.0 --listen-port 1080
+./pylon refract b84ac5c40a2339c9 --listen-addr 127.0.0.1 --listen-port 1080
 ```
 
-You can also listen on `0.0.0.0`.
+You can also listen on `0.0.0.0`. The proxy has no authentication, so each host that can connect to this address can use it.
+
+Pylon also listens on the same port on its ZeroTier address. Members of the ZeroTier network can use that listener to connect to hosts on your LAN.
+
+The proxy supports SOCKS5 `CONNECT` requests to IPv4 addresses, without authentication. Use `socks5://` in your client, not `socks5h://`, because Pylon does not resolve host names.
 
 ### `reflect` (Dumb TCP Relay)
 
@@ -81,8 +92,10 @@ If you have a tricky NAT situation and can allow `TCP/443`, you can specify a re
 Then tell your pylon instances to use that to proxy traffic:
 
 ```
-./pylon refract b84ac5c40a2339c9 --listen-addr 0.0.0.0 --listen-port 1080 --relay-addr 0.0.0.0 --relay-port 443
+./pylon refract b84ac5c40a2339c9 --listen-addr 127.0.0.1 --listen-port 1080 --relay-addr 1.2.3.4 --relay-port 443
 ```
+
+Replace `1.2.3.4` with the address of your `reflect` instance.
 
 Note: a `reflect` instance is just a [tcp-proxy](https://github.com/zerotier/ZeroTierOne/tree/dev/tcp-proxy) and can be used by a regular ZeroTier client just the same. Expand the following instructions for more info:
 
